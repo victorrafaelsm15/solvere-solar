@@ -39,7 +39,7 @@ p{margin:0}
 .btn{display:inline-flex;align-items:center;gap:.6em;font:500 .95rem/1 var(--f-body);letter-spacing:.02em;padding:1em 1.5em;border-radius:999px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .btn-gold{background:var(--gold);color:var(--night)}
 .btn-gold:hover{background:var(--ink)}
-.btn-ghost{border-color:rgba(239,233,220,.35);color:var(--ink);background:rgba(10,15,26,.25);backdrop-filter:blur(6px)}
+.btn-ghost{border-color:rgba(239,233,220,.35);color:var(--ink);background:rgba(10,15,26,.45)}
 .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
 
 /* NAV */
@@ -57,14 +57,14 @@ p{margin:0}
 @media (max-width:860px){.nav-links{display:none}}
 
 /* HERO — scroll film */
-.hero{position:relative;height:430vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night) url("img/madrugada.webp") center/cover no-repeat}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px}
+.stage{position:relative;height:100%;overflow:hidden;background:var(--night)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:62% center}
+.stage video.vertical{object-position:center}
+.replay{font:inherit;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:rgba(10,15,26,.45);border:1px solid rgba(239,233,220,.3);border-radius:999px;padding:.7em 1.1em;cursor:pointer;transition:border-color .3s,color .3s}
+.replay:hover{border-color:var(--gold);color:var(--gold)}
 .veil{position:absolute;inset:0;pointer-events:none;background:
-  linear-gradient(to bottom,rgba(10,15,26,.7) 0%,rgba(10,15,26,.15) 32%,rgba(10,15,26,0) 55%,rgba(10,15,26,.55) 85%,var(--night) 100%)}
-.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
-@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}100%{transform:translate(0,0)}}
+  linear-gradient(to bottom,rgba(10,15,26,.6) 0%,rgba(10,15,26,.1) 30%,rgba(10,15,26,0) 55%,rgba(10,15,26,.35) 86%,var(--night) 100%)}
 .beat{position:absolute;left:0;right:0;will-change:opacity,transform;text-shadow:0 2px 28px rgba(10,15,26,.75),0 1px 3px rgba(10,15,26,.5)}
 .beat .wrap{width:100%}
 .beat-1{top:18vh}
@@ -187,10 +187,26 @@ footer{border-top:1px solid var(--hair);padding-block:36px calc(36px + env(safe-
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:.82rem;color:var(--dusk)}
 
 @media (prefers-reduced-motion:reduce){
-  .grain,.scroll-hint i{animation:none}
-  .hero{height:auto}
-  .stage{position:relative;height:100vh;height:100svh}
-  .beat-2,.beat-3{display:none}
+  .scroll-hint i{animation:none}
+  .beat-1,.beat-2{display:none}
+}
+.loop-fade{position:absolute;inset:0;background:var(--night);opacity:0;pointer-events:none}
+@media (max-width:700px){
+  .hero{--v:min(72vh,560px);height:auto;min-height:0}
+  @supports (height:1svh){.hero{--v:min(72svh,560px)}}
+  .stage{height:calc(var(--v) + 290px)}
+  .stage video,.stage video.vertical,.stage video.mobile{inset:0 0 auto 0;height:var(--v);object-position:center center}
+  .loop-fade,.m-poster{inset:0 0 auto 0;height:var(--v)}
+  .m-poster{position:absolute;width:100%;object-fit:cover}
+  .veil{inset:0 0 auto 0;height:var(--v);background:linear-gradient(to bottom,rgba(10,15,26,.55) 0%,rgba(10,15,26,0) 14%,rgba(10,15,26,0) 50%,rgba(10,15,26,.8) 80%,var(--night) 100%)}
+  .beat-1,.beat-2,.beat-3{top:calc(var(--v) - 132px)}
+  .beat-1 h1{font-size:clamp(3.2rem,16vw,4.6rem)}
+  .readout .meter{display:none}
+}
+.m-poster{display:none}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){
+  .stage video{display:none}
+  .m-poster{display:block}
 }
 </style>
 </head>
@@ -217,9 +233,10 @@ footer{border-top:1px solid var(--hair);padding-block:36px calc(36px + env(safe-
 <main>
   <section class="hero" id="inicio" aria-label="Abertura">
     <div class="stage">
-      <canvas id="film" aria-hidden="true"></canvas>
+      <video id="film" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
+      <div class="loop-fade" id="loopFade" aria-hidden="true"></div>
+      <img class="m-poster" id="m-poster" alt="" aria-hidden="true">
       <div class="veil"></div>
-      <div class="grain"></div>
 
       <div class="beat beat-1" id="b1">
         <div class="wrap">
@@ -253,7 +270,7 @@ footer{border-top:1px solid var(--hair);padding-block:36px calc(36px + env(safe-
             <div><span>Irradiância</span><b id="m-irr">0 W/m²</b></div>
             <div><span>Geração</span><b id="m-gen">0%</b></div>
           </div>
-          <div class="scroll-hint"><i></i>Role para amanhecer</div>
+          <button class="replay" id="replay" type="button" hidden>Assistir novamente</button>
         </div>
       </div>
     </div>
@@ -392,13 +409,12 @@ footer{border-top:1px solid var(--hair);padding-block:36px calc(36px + env(safe-
 <script>
 (function(){
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 95;
-  const src = i => 'frames/f' + String(i+1).padStart(3,'0') + '.webp';
+  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 
-  /* smooth scroll */
+  /* ---------- smooth scroll ---------- */
   if (!reduce && window.Lenis) {
     try {
-      const lenis = new Lenis({ lerp: 0.09 });
+      const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
       const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
       document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
@@ -408,120 +424,100 @@ footer{border-top:1px solid var(--hair);padding-block:36px calc(36px + env(safe-
     } catch(e) {}
   }
 
-  /* film */
-  const canvas = document.getElementById('film');
-  const ctx = canvas.getContext('2d');
-  const frames = new Array(N);
-  let loaded = 0, current = 0, target = 0, lastDrawn = -1;
+  /* ---------- opening film: loops continuously with a soft fade back to night ---------- */
+  const mobile = window.innerWidth < 700;
+  const portrait = !mobile && window.innerHeight > window.innerWidth && window.innerWidth < 1100;
+  const video = document.getElementById('film');
+  const replay = document.getElementById('replay');
+  video.poster = mobile ? 'img/abertura-mobile-inicio.jpg' : portrait ? 'img/madrugada-vertical.webp' : 'img/madrugada.webp';
+  if (portrait) video.classList.add('vertical');
+  if (mobile) { video.classList.add('mobile'); if (reduce) document.getElementById('m-poster').src = 'img/abertura-mobile-final.jpg'; }
+  let filmDone = false;
+  if (reduce) {
+    video.poster = mobile ? 'img/abertura-mobile-final.jpg' : portrait ? 'img/abertura-final-vertical.webp' : 'img/abertura-final.webp';
+    filmDone = true;
+  } else {
+    video.src = mobile ? 'video/abertura-mobile.mp4' : portrait ? 'video/abertura-vertical.mp4' : 'video/abertura.mp4';
+    video.playbackRate = 0.85;   /* a slightly slower, calmer sunrise */
+    video.loop = true;
+    const start = () => { video.playbackRate = 0.85; const pr = video.play(); if (pr && pr.catch) pr.catch(() => { replay.textContent = 'Assistir abertura'; replay.hidden = false; }); };
+    if (video.readyState >= 3) start(); else video.addEventListener('canplay', start, { once: true });
+    replay.addEventListener('click', () => { replay.hidden = true; video.playbackRate = 0.85; video.play().catch(() => {}); });
+  }
+  window.addEventListener('resize', () => measure());
 
-  function size(){
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
-    lastDrawn = -1;
-  }
-  function nearest(i){
-    for (let d = 0; d < N; d++) {
-      if (frames[i-d] && frames[i-d].complete && frames[i-d].naturalWidth) return frames[i-d];
-      if (frames[i+d] && frames[i+d].complete && frames[i+d].naturalWidth) return frames[i+d];
-    }
-    return null;
-  }
-  function draw(i){
-    const img = nearest(i);
-    if (!img) return;
-    const cw = canvas.width, ch = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight;
-    const s = Math.max(cw/iw, ch/ih);
-    const w = iw*s, h = ih*s;
-    const focusX = 0.62; /* keep the light lines in view on narrow screens */
-    const x = Math.min(0, Math.max(cw - w, cw/2 - w*focusX));
-    ctx.drawImage(img, x, (ch-h)/2, w, h);
-    lastDrawn = i;
-  }
-  function load(i){
-    return new Promise(res => {
-      const im = new Image(); im.decoding = 'async';
-      im.onload = im.onerror = () => { loaded++; res(); };
-      im.src = src(i); frames[i] = im;
-    });
-  }
-  size();
-  window.addEventListener('resize', size);
-  const startFrame = reduce ? N-1 : 0;
-  load(startFrame).then(() => { draw(startFrame); });
-  if (!reduce) {
-    (async () => {
-      const order = [];
-      for (let step = 16; step >= 1; step = Math.floor(step/2)) {
-        for (let i = 0; i < N; i += step) if (!order.includes(i)) order.push(i);
-        if (step === 1) break;
-      }
-      const pool = 6; let k = 0;
-      await Promise.all(Array.from({length: pool}, async () => {
-        while (k < order.length) { const i = order[k++]; if (!frames[i]) await load(i); }
-      }));
-    })();
-  }
-
-  /* hero beats + readout */
+  /* ---------- scroll-linked page (geometry cached; no layout reads per frame) ---------- */
   const hero = document.querySelector('.hero');
   const b1 = document.getElementById('b1'), b2 = document.getElementById('b2'), b3 = document.getElementById('b3');
   const mT = document.getElementById('m-time'), mI = document.getElementById('m-irr'), mG = document.getElementById('m-gen');
   const nav = document.getElementById('nav');
-  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
-  const win = (p, a, b, c, d) => p < a ? 0 : p < b ? (p-a)/(b-a) : p < c ? 1 : p < d ? 1-(p-c)/(d-c) : 0;
-  function setBeat(el, o, p){ el.style.opacity = o.toFixed(3); el.style.transform = 'translateY(' + ((1-o)*30*(p)) + 'px)'; }
-
-  function heroProgress(){
-    const r = hero.getBoundingClientRect();
-    const total = hero.offsetHeight - window.innerHeight;
-    return clamp(-r.top / total, 0, 1);
-  }
-
-  /* manifesto words */
   const man = document.getElementById('manifesto');
   const goldWords = ['sóis','patrimônio:','décadas.'];
   man.innerHTML = man.textContent.split(' ').map(w => '<span class="w' + (goldWords.includes(w) ? ' gold' : '') + '">' + w + '</span>').join(' ');
   const words = [...man.querySelectorAll('.w')];
-
-  /* process line */
   const stepsEl = document.getElementById('steps'), fill = document.getElementById('fill');
   const steps = [...stepsEl.querySelectorAll('.step')];
+  const win = (p, a, b, c, d) => p < a ? 0 : p < b ? (p-a)/(b-a) : p < c ? 1 : p < d ? 1-(p-c)/(d-c) : 0;
 
-  function tick(){
-    const p = reduce ? 1 : heroProgress();
-    if (!reduce) {
-      target = p * (N-1);
-      current += (target - current) * 0.18;
-      const fi = Math.round(current);
-      if (fi !== lastDrawn) draw(fi);
-      setBeat(b1, 1 - clamp(p/0.14, 0, 1), -1);
-      setBeat(b2, win(p, .26, .36, .52, .62), 1);
-      setBeat(b3, clamp((p - .74)/.12, 0, 1), 1);
-    }
+  let G = {};
+  const top = el => el.getBoundingClientRect().top + window.scrollY;
+  function measure(){
+    G = {
+      vh: window.innerHeight,
+      heroTop: top(hero), heroRun: Math.max(1, hero.offsetHeight - window.innerHeight), heroH: hero.offsetHeight,
+      manTop: top(man), manH: man.offsetHeight,
+      stTop: top(stepsEl), stH: stepsEl.offsetHeight,
+      stepTops: steps.map(top)
+    };
+  }
+  measure();
+  window.addEventListener('load', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+  const last = { lit: -1, fill: -1, b1: -1, b2: -1, b3: -1, txt: '', solid: null, on: steps.map(() => null) };
+  function setBeat(el, key, o, sign){
+    o = Math.round(o * 1000) / 1000;
+    if (last[key] === o) return; last[key] = o;
+    el.style.opacity = o; el.style.transform = 'translate3d(0,' + ((1-o)*30*sign).toFixed(1) + 'px,0)';
+    el.style.visibility = o === 0 ? 'hidden' : 'visible';
+  }
+
+  function frame(){
+    const y = window.scrollY, vh = G.vh;
+    const p = filmDone ? 1 : (video.duration ? clamp(video.currentTime / video.duration, 0, 1) : 0);
+    const fadeEl = document.getElementById('loopFade');
+    const fade = (filmDone || video.paused) ? 0 : Math.max(clamp((p - .95) / .05, 0, 1), 1 - clamp(p / .04, 0, 1));
+    if (fadeEl && last.fade !== fade) { last.fade = fade; fadeEl.style.opacity = fade; }
+
+    setBeat(b1, 'b1', 1 - clamp((p - .22)/.1, 0, 1), -1);
+    setBeat(b2, 'b2', win(p, .34, .44, .6, .7), 1);
+    setBeat(b3, 'b3', clamp((p - .76)/.12, 0, 1) * (filmDone ? 1 : 1 - clamp((p - .94)/.04, 0, 1)), 1);
+
     /* simulated dawn readout: 05:31 to 06:14 */
     const mins = 331 + Math.round(p * 43);
-    mT.textContent = String(Math.floor(mins/60)).padStart(2,'0') + ':' + String(mins%60).padStart(2,'0');
-    const irr = Math.round(Math.pow(clamp((p - .12)/.88, 0, 1), 1.4) * 640);
-    mI.textContent = irr + ' W/m²';
-    mG.textContent = Math.round(clamp((p - .45)/.5, 0, 1) * 100) + '%';
-    nav.classList.toggle('solid', p >= 1 && window.scrollY > hero.offsetHeight - 80);
+    const txt = mins + '|' + Math.round(p * 200);
+    if (txt !== last.txt) {
+      last.txt = txt;
+      mT.textContent = String(Math.floor(mins/60)).padStart(2,'0') + ':' + String(mins%60).padStart(2,'0');
+      mI.textContent = Math.round(Math.pow(clamp((p - .12)/.88, 0, 1), 1.4) * 640) + ' W/m²';
+      mG.textContent = Math.round(clamp((p - .45)/.5, 0, 1) * 100) + '%';
+    }
+    const solid = y > G.heroTop + G.heroH - 80;
+    if (solid !== last.solid) { last.solid = solid; nav.classList.toggle('solid', solid); }
 
-    /* manifesto */
-    const mr = man.getBoundingClientRect(), vh = window.innerHeight;
-    const mp = clamp((vh*0.85 - mr.top) / (mr.height + vh*0.35), 0, 1);
-    const litCount = Math.round(mp * words.length);
-    words.forEach((w, i) => w.classList.toggle('lit', i < litCount));
+    /* manifesto words light up as it is read */
+    const mp = clamp((y + vh*0.85 - G.manTop) / (G.manH + vh*0.35), 0, 1);
+    const lit = Math.round(mp * words.length);
+    if (lit !== last.lit) { last.lit = lit; words.forEach((w, i) => w.classList.toggle('lit', i < lit)); }
 
-    /* steps */
-    const sr = stepsEl.getBoundingClientRect();
-    const sp = clamp((vh*0.6 - sr.top) / sr.height, 0.04, 1);
-    fill.style.transform = 'scaleY(' + sp.toFixed(3) + ')';
-    steps.forEach(s => { const r = s.getBoundingClientRect(); s.classList.toggle('on', r.top < vh*0.6); });
+    /* process line */
+    const sp = Math.round(clamp((y + vh*0.6 - G.stTop) / G.stH, 0.04, 1) * 500) / 500;
+    if (sp !== last.fill) { last.fill = sp; fill.style.transform = 'scaleY(' + sp + ')'; }
+    G.stepTops.forEach((t, i) => { const on = t < y + vh*0.6; if (on !== last.on[i]) { last.on[i] = on; steps[i].classList.toggle('on', on); } });
 
-    requestAnimationFrame(tick);
+    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(tick);
+  requestAnimationFrame(frame);
 
   /* simulator */
   const brl = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
